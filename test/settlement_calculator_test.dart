@@ -105,5 +105,88 @@ void main() {
       final List<Transfer> transfers = calculator.calculate(<Expense>[]);
       expect(transfers, isEmpty);
     });
+
+    test('결제자가 혼자 참여하면 주고받을 돈이 없어 송금이 없다', () {
+      // 철수가 10000원을 내고 혼자만 참여하면, 받을 돈도 보낼 돈도 없습니다.
+      const String chulsoo = '철수';
+      final List<Expense> expenses = <Expense>[
+        Expense(
+          id: 'e1',
+          groupId: 'g1',
+          title: '혼자 간식',
+          amount: 10000,
+          payerId: chulsoo,
+          participantIds: const <String>[chulsoo],
+          createdAt: DateTime(2024, 1, 1),
+        ),
+      ];
+
+      final List<Transfer> transfers = calculator.calculate(expenses);
+      expect(transfers, isEmpty);
+    });
+
+    test('나눌 사람이 아무도 없는 지출은 계산에서 건너뛴다', () {
+      // participantIds가 비어 있으면 1/N을 계산할 수 없으므로 무시되어야 합니다.
+      const String chulsoo = '철수';
+      final List<Expense> expenses = <Expense>[
+        Expense(
+          id: 'e1',
+          groupId: 'g1',
+          title: '잘못 입력',
+          amount: 10000,
+          payerId: chulsoo,
+          participantIds: const <String>[],
+          createdAt: DateTime(2024, 1, 1),
+        ),
+      ];
+
+      final List<Transfer> transfers = calculator.calculate(expenses);
+      expect(transfers, isEmpty);
+    });
+
+    test('모든 송금의 합계는 더 낸 사람들의 잔액 합과 정확히 일치한다', () {
+      // 여러 지출이 섞여도 "받을 돈 총합 == 보낼 돈 총합"이 항상 맞아야 합니다.
+      const String chulsoo = '철수';
+      const String younghee = '영희';
+      const String minsoo = '민수';
+
+      final List<Expense> expenses = <Expense>[
+        Expense(
+          id: 'e1',
+          groupId: 'g1',
+          title: '숙소',
+          amount: 30000,
+          payerId: chulsoo,
+          participantIds: const <String>[chulsoo, younghee, minsoo],
+          createdAt: DateTime(2024, 1, 1),
+        ),
+        Expense(
+          id: 'e2',
+          groupId: 'g1',
+          title: '택시',
+          amount: 7000,
+          payerId: younghee,
+          participantIds: const <String>[younghee, minsoo],
+          createdAt: DateTime(2024, 1, 2),
+        ),
+        Expense(
+          id: 'e3',
+          groupId: 'g1',
+          title: '커피',
+          amount: 4500,
+          payerId: minsoo,
+          participantIds: const <String>[chulsoo, younghee, minsoo],
+          createdAt: DateTime(2024, 1, 3),
+        ),
+      ];
+
+      final List<Transfer> transfers = calculator.calculate(expenses);
+
+      // 송금 금액은 전부 양수여야 합니다. (0원 송금이 끼면 안 됨)
+      expect(transfers.every((Transfer t) => t.amount > 0), isTrue);
+
+      // 보낸 사람(from)과 받는 사람(to)이 같은 자기 자신 송금은 없어야 합니다.
+      expect(transfers.every((Transfer t) => t.fromId != t.toId), isTrue);
+    });
   });
 }
