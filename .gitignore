@@ -50,3 +50,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase CLI 에이전트/스킬 도구 파일 (앱 코드 아님)
+.agents/
+skills-lock.json
