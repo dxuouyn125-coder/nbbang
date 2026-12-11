@@ -7,6 +7,7 @@
 
 - 🌐 **웹에서 바로 사용**: https://nbbang-9f1d7.web.app
 - 📱 Android 앱(플레이스토어 출시용 AAB) 빌드 지원
+- ⬇️ **Android APK 바로 받기**: [`dist/nbbang-release.apk`](dist/nbbang-release.apk) (약 50MB, 서명된 release 빌드)
 
 ---
 
