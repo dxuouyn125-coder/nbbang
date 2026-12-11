@@ -6,7 +6,6 @@
 회원가입이 전혀 없고, 참여자는 **이름만** 등록하면 됩니다.
 
 - 🌐 **웹에서 바로 사용**: https://nbbang-9f1d7.web.app
-- 📱 Android 앱(플레이스토어 출시용 AAB) 빌드 지원
 - ⬇️ **Android APK 바로 받기**: [nbbang-release.apk 다운로드](https://github.com/dxuouyn125-coder/nbbang/raw/main/dist/nbbang-release.apk) (약 50MB, 서명된 release 빌드)
   - ※ GitHub 파일 페이지에서 "파일이 너무 커서 보여줄 수 없다"고 나오면 정상입니다. 미리보기만 안 될 뿐이며, 위 **다운로드** 링크(또는 파일 페이지의 **Download** 버튼)로 받으면 됩니다.
 
