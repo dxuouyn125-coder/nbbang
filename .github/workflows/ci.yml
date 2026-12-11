@@ -1,0 +1,55 @@
+# 이 파일은 GitHub Actions "CI(지속적 통합)" 설정입니다.
+# main 브랜치로 push 하거나 Pull Request를 올릴 때마다,
+# GitHub가 자동으로 아래 3가지를 검사합니다. (사람이 직접 안 돌려도 됨)
+#   1) Lint Check  : 코딩 규칙을 지켰는가? (flutter analyze)
+#   2) Unit Test   : 논리 오류가 없는가? (flutter test)
+#   3) Build Test  : 실제 앱으로 빌드가 되는가? (flutter build web)
+
+name: Flutter CI
+
+# 언제 이 검사를 실행할지 정합니다.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    # 검사를 실행할 가상 컴퓨터(최신 우분투 리눅스)를 빌립니다.
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1) 레포지토리 코드를 가상 컴퓨터로 내려받습니다.
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      # 2) Flutter SDK를 설치합니다. (stable 채널)
+      - name: Flutter 설치
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      # 3) 패키지 의존성을 내려받습니다.
+      - name: 의존성 설치 (pub get)
+        run: flutter pub get
+
+      # 4) Freezed/JSON 코드를 생성합니다. (*.freezed.dart, *.g.dart)
+      - name: 코드 생성 (build_runner)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      # 5) 포맷 검사 — 코드 서식이 통일되어 있는지 확인합니다.
+      - name: 포맷 검사
+        run: dart format --output=none --set-exit-if-changed .
+
+      # 6) Lint Check — 정적 분석으로 경고/오류를 잡습니다.
+      - name: 정적 분석 (analyze)
+        run: flutter analyze
+
+      # 7) Unit Test — 단위 테스트(정산 로직 등)를 실행합니다.
+      - name: 테스트 (test)
+        run: flutter test
+
+      # 8) Build Test — 실제 웹 앱으로 빌드가 되는지 확인합니다.
+      - name: 웹 빌드 (build web)
+        run: flutter build web --release

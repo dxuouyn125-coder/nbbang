@@ -1,0 +1,77 @@
+// 이 파일은 Firestore(서버 데이터베이스)의 "보안 규칙"입니다.
+// 누가 어떤 데이터를 읽고 쓸 수 있는지를 정합니다.
+//
+// 이 앱은 "로그인(회원가입)"이 없습니다. 그래서 "이 사람은 되고 저 사람은 안 돼"
+// 같은 사용자별 제한은 할 수 없습니다. 대신 아래 두 가지로 안전하게 막습니다.
+//   1) 앱이 실제로 쓰는 3개 컬렉션(groups, members, expenses)만 허용 → 그 외 경로는 전부 차단
+//   2) 저장되는 데이터의 "모양(필드 이름/타입)"을 엄격히 검사 → 쓰레기 데이터/악의적 데이터 차단
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────── 공통 검사 함수들 ─────────
+
+    // 문자열이면서 길이가 1~max 사이인지 확인합니다. (빈 값/너무 긴 값 차단)
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    // ───────── 모임(groups) ─────────
+    match /groups/{groupId} {
+      // 누구나 읽을 수 있습니다. (로그인이 없는 공개 앱이므로)
+      allow read: if true;
+
+      // 새로 만들 때: 문서 모양이 Group 모델과 정확히 일치해야만 허용합니다.
+      allow create: if request.resource.data.keys().hasOnly(['id', 'name', 'createdAt'])
+        && request.resource.data.id == groupId          // 문서 id와 안의 id가 같아야 함
+        && isText(request.resource.data.name, 50)        // 모임 이름 1~50자
+        && isText(request.resource.data.createdAt, 40);  // 생성시간(ISO8601 문자열)
+
+      // 모임은 수정 기능이 앱에 없으므로 update는 막습니다.
+      allow update: if false;
+
+      // 삭제는 허용합니다. (앱에 모임 삭제 기능이 있음)
+      allow delete: if true;
+    }
+
+    // ───────── 멤버(members) ─────────
+    match /members/{memberId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasOnly(['id', 'groupId', 'name'])
+        && request.resource.data.id == memberId
+        && isText(request.resource.data.groupId, 60)
+        && isText(request.resource.data.name, 30);       // 멤버 이름 1~30자
+
+      allow update: if false;
+      allow delete: if true;
+    }
+
+    // ───────── 지출(expenses) ─────────
+    match /expenses/{expenseId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasOnly(
+          ['id', 'groupId', 'title', 'amount', 'payerId', 'participantIds', 'createdAt'])
+        && request.resource.data.id == expenseId
+        && isText(request.resource.data.groupId, 60)
+        && isText(request.resource.data.title, 50)       // 항목 이름 1~50자
+        && request.resource.data.amount is int           // 금액은 반드시 정수(원 단위)
+        && request.resource.data.amount >= 0             // 음수 금액 차단
+        && isText(request.resource.data.payerId, 60)
+        && request.resource.data.participantIds is list   // 참여자 목록은 리스트
+        && request.resource.data.participantIds.size() > 0 // 최소 1명
+        && isText(request.resource.data.createdAt, 40);
+
+      allow update: if false;
+      allow delete: if true;
+    }
+
+    // 위에서 명시하지 않은 모든 경로는 읽기/쓰기 전부 차단합니다. (기본 안전장치)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

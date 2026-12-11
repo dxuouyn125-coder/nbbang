@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "658661785575",
+    "project_id": "nbbang-9f1d7",
+    "storage_bucket": "nbbang-9f1d7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658661785575:android:e550dd1eee9db2f47cc742",
+        "android_client_info": {
+          "package_name": "com.nbbang.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtfGEsnVezW0q108_tqCy1zaXY3nF6jSc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
