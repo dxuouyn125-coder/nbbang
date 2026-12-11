@@ -31,7 +31,11 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
 /coverage/
+
+# Firebase 배포 캐시 (서버에 올릴 필요 없음)
+.firebase/
 
 # Symbolication related
 app.*.symbols
