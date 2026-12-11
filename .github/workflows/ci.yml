@@ -24,11 +24,14 @@ jobs:
       - name: 코드 체크아웃
         uses: actions/checkout@v4
 
-      # 2) Flutter SDK를 설치합니다. (stable 채널)
+      # 2) Flutter SDK를 설치합니다.
+      #    ※ 내 PC와 "똑같은 버전"으로 고정합니다. (version 미지정 시 최신 stable이 깔려
+      #      dart format 결과가 달라져 포맷 검사가 실패할 수 있기 때문)
       - name: Flutter 설치
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.7
 
       # 3) 패키지 의존성을 내려받습니다.
       - name: 의존성 설치 (pub get)
